@@ -128,3 +128,7 @@ contributed:
   in the documents where their work appears.
 
 Corrections are welcome as GitHub issues.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The papers, notes and data are released under CC BY 4.0, as recorded in the Zenodo metadata.
