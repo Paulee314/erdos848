@@ -33,6 +33,15 @@ It contains, by Paul Lee (Paulee314):
    Update, 19 December 2026: the upper bound is now proved in Lean
    (`erdos_848.variants.stability` in
    [Paulee314/erdos848-lean](https://github.com/Paulee314/erdos848-lean)).
+   Paper version 2 (December 2026), `paper/stability_note.tex`: same theorem
+   and constants as the Zenodo version v1.0.1, with fuller proofs. It restates
+   the mod-100 uniqueness proposition for the infinite residue-class sets,
+   with explicit witnesses; adds an exact certificate for the 439-pair
+   maximization (`stability/cert848.py`, `stability/closed_pairs.tsv`,
+   `stability/consts848.py`); writes out the worst-case lemma; derives an
+   explicit $N_0(\varepsilon) = \exp(13555/\varepsilon)$; and cites the
+   independent work above and the Lean formalization. Version 2 is not yet
+   archived on Zenodo.
 
 2. **Explicit seating-chart certificates to $N \le 9{,}999{,}981$.**
    A C generator and an independently written checker (Miller–Rabin +

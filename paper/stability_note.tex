@@ -26,7 +26,7 @@
 admissible sets not contained in a single extremal class\\
 have density at most $1/50$}
 \author{Paul J.\ Lee}
-\date{November 2026}
+\date{December 2026 (version 2)}
 
 \begin{document}
 \maketitle
@@ -34,24 +34,29 @@ have density at most $1/50$}
 \begin{abstract}
 Call $A\subseteq\{1,\dots,N\}$ \emph{admissible} if $ab+1$ is not squarefree for all $a,b\in A$,
 including $a=b$. A.~C.~Li has determined the maximum size $f(N)=\lfloor (N+18)/25\rfloor$ of an
-admissible set for every $N$, in a Lean-formalized proof; the extremal sets
-are the residue classes $n\equiv 7 \pmod{25}$ and $n\equiv 18\pmod{25}$. Sawhney had previously proved a
+admissible set for every $N$, in a Lean-formalized proof; this value is the size of the residue class
+$n\equiv 7\pmod{25}$, and the class $n\equiv 18\pmod{25}$ is the other admissible residue class of
+density $1/25$. Sawhney had previously proved a
 stability statement: there is an (unspecified) $\eta>0$, implicitly $\eta\approx 0.0023$, such that for
 large $N$ every admissible set of size at least $(1/25-\eta)N$ lies inside one of these two classes;
 he left open the structure of admissible sets of smaller density. We close that gap in sharp form.
 We prove that for every $\varepsilon>0$ and all $N\ge N_0(\varepsilon)$, every admissible
 $A\subseteq\{1,\dots,N\}$ which is \emph{not} contained in a single one of the two classes satisfies
-$|A|\le (1/50+\varepsilon)N$, and that the constant $1/50$ is sharp, attained by the two
-residue-class constructions $\{n:\ n\equiv 7,93 \pmod{100}\}$ and $\{n:\ n\equiv 43,57\pmod{100}\}$.
+$|A|\le (1/50+\varepsilon)N$. The constant $1/50$ is sharp: it is attained by the two
+residue-class constructions $\{n:\ n\equiv 7,93 \pmod{100}\}$ and $\{n:\ n\equiv 43,57\pmod{100}\}$,
+which, at the level of residue classes modulo $900$, are the only configurations attaining it.
 The proof combines uniform analytic density bounds for the relevant squarefree-sieve events with two
-explicit finite computations, both described in the paper: the determination of the divisibility
-(``gluing'') relation on residues modulo $900$, and the maximization of the resulting weighted
-objective by $0$--$1$ programming together with an exhaustive enumeration over the $439$ compatible
-pairs of Galois-closed signature sets. The argument is self-contained: it uses neither Li's theorem
+finite computations, both described in the paper: the determination of the divisibility
+(``gluing'') relation on residues modulo $900$, and an exhaustive evaluation of the resulting weighted
+objective over the $439$ compatible pairs of Galois-closed signature sets, recorded as an exact table
+of integer weight counts. The argument is self-contained: it uses neither Li's theorem
 nor Sawhney's, and it
 implies Sawhney's stability statement for every fixed $\eta<1/50$; Li's theorem is quoted only for
-the exact extremal value $f(N)$ attained inside a single class. The argument is effective; an
-explicit (very weak) $N_0(\varepsilon)$ is recorded in Remark~\ref{rem:explicitN0}.
+the exact extremal value $f(N)$ attained inside a single class. The argument is effective: one may take
+$N_0(\varepsilon)=\exp(13555/\varepsilon)$ for $0<\varepsilon\le 1/2$.
+The same threshold was obtained independently and at the same time by L.~Culpitt
+(Remark~\ref{rem:prior}). The upper bound, in the $\varepsilon$ form, has been formalized in Lean~4
+(Section~\ref{sec:verif}).
 \end{abstract}
 
 \section{Introduction}
@@ -68,10 +73,16 @@ A set $A\subseteq[N]$ is \emph{admissible} if $ab+1$ is not squarefree for all $
 \]
 \end{definition}
 
-Erd\H{o}s Problem 848 (Erd\H{o}s--S\'ark\"ozy) asks whether $f(N)$ is attained by the residue class
-$\{n\le N:\ n\equiv 7\pmod{25}\}$; see \cite{ErdosProblem848}. The diagonal convention $a=b$ is the one used in
-Sawhney's proof \cite{Sawhney} and in Li's formalization \cite{Li}; it is essential below, since our
-argument extracts information from the non-squarefreeness of $a^2+1$ and gives nothing without it.
+Erd\H{o}s Problem 848 (Erd\H{o}s--S\'ark\"ozy) reads, in the Erd\H{o}s Problems database
+\cite{ErdosProblem848}: ``Is the maximum size of a set $A\subseteq \{1,\ldots,N\}$ such that $ab+1$
+is never squarefree (for all $a,b\in A$) achieved by taking those $n\equiv 7\pmod{25}$?''
+The quantifier ``for all $a,b\in A$'' includes $a=b$, which is Definition~\ref{def:adm}. The same
+convention is used by Sawhney \cite{Sawhney}, whose standing hypothesis is that ``if $a, b \in A$ then
+$ab + 1$ is not squarefree'' and whose proof applies it with $a=b$, and by Li's formalization
+\cite{Li,LiRepo}, whose defining property quantifies over all ordered pairs
+($\forall a\in A,\ \forall b\in A$). The diagonal case is essential below: our argument extracts
+information from the non-squarefreeness of $a^2+1$ and gives nothing without it
+(Remark~\ref{rem:diagonal}).
 
 Two residue classes are admissible for trivial local reasons:
 \[
@@ -96,9 +107,10 @@ Theorem~\ref{thm:li} is proved in \cite{Li} by an exact prefix colouring for $N\
 combined with a Hall-defect sieve argument for larger $N$, and is formalized in Lean~4 in the
 accompanying repository. It is quoted here for context only: the proof of
 Theorem~\ref{thm:main} neither uses, reproves, nor modifies it.
-(Section~\ref{sec:verif} records an independent source rebuild and external kernel replay of that
-formalization, performed by the present author; that work verifies Li's theorem and is logically
-separate from the theorem proved here.)
+(Section~\ref{sec:verif} briefly reports a rebuild from source of the project's own modules, with
+kernel replay of those modules, carried out as part of this project; Mathlib was taken from its official
+build cache and not replayed. That work concerns Li's theorem and is logically separate from the
+theorem proved here.)
 
 \begin{theorem}[Sawhney \cite{Sawhney}]\label{thm:sawhney}
 There is $\eta>0$ such that for all sufficiently large $N$, every admissible $A\subseteq[N]$ with
@@ -107,8 +119,10 @@ $|A|\ge (1/25-\eta)N$ satisfies $A\subseteq \mathcal{C}^{7}_N$ or $A\subseteq \m
 
 Sawhney does not specify $\eta$; his four case bounds are
 $0.0377N$, $0.0358N$, $0.0336N$, $0.0294N$ (each $+o(N)$), so that $\eta\approx 0.0023$ is implicit.
-He explicitly leaves open ``a strong structural classification of sets $A$ with size $\delta N$''.
-Thus before the present note, the structure of admissible sets was understood only in the top
+He leaves open whether one can give ``a strong structural classification of sets $A$'' of size
+$\delta N$ for a fixed small $\delta$.
+Thus before the present note and the simultaneous independent work \cite{Culpitt}
+(Remark~\ref{rem:prior}), the structure of admissible sets was understood only in the top
 sliver of densities, $|A|/N\in[1/25-0.0023,\ 1/25]$, and in the whole middle range below it only
 non-sharp bounds were known (see Remark~\ref{rem:prior}).
 
@@ -122,84 +136,65 @@ $\mathcal{C}^{7}_N$ and \emph{not} contained in $\mathcal{C}^{18}_N$, then
  |A|\ \le\ \Bigl(\frac{1}{50}+\varepsilon\Bigr)N .
 \]
 Equivalently: every admissible set with more than $(1/50+\varepsilon)N$ elements lies inside one
-of the two extremal classes. The constant $1/50$ is sharp: it is attained, within the mod-$900$
-type framework of Section~\ref{sec:opt} and up to $O(1)$ errors, by exactly two residue-class
-constructions,
+of the two extremal classes. For $0<\varepsilon\le 1/2$ one may take
+$N_0(\varepsilon)=\exp(13555/\varepsilon)$. The constant $1/50$ is sharp: it is attained, up to $O(1)$
+errors, by the two residue-class constructions
 \[
  A_1=\{n\le N:\ n\equiv 7\ \text{or}\ 93\ (\mathrm{mod}\ 100)\},\qquad
  A_2=\{n\le N:\ n\equiv 43\ \text{or}\ 57\ (\mathrm{mod}\ 100)\},
 \]
-both of which are admissible, meet both extremal classes, and have $|A_i|=N/50+O(1)$.
+both of which are admissible, meet both extremal classes, and have $|A_i|=N/50+O(1)$; and at the level
+of residue classes modulo $900$ (the type framework of Section~\ref{sec:opt}) these are the only
+configurations attaining it.
 \end{theorem}
 
+The uniqueness statement concerns residue-class configurations: deleting finitely many elements from
+$A_1$, for example, gives a different admissible set of the same density.
 Combined with Theorem~\ref{thm:li}, the picture for large $N$ is therefore complete up to
 $\varepsilon$: an admissible set either sits inside one extremal class (where its size is at most
-$\lfloor (N+18)/25\rfloor$, with equality for the class itself), or it has density at most
-$1/50+\varepsilon$, and the latter bound is attained.
+$\lfloor (N+18)/25\rfloor$), or it has density at most $1/50+\varepsilon$, and the latter bound is
+attained.
 
-\begin{remark}[Effectivity]\label{rem:ineff}
-The density bounds of
-Section~\ref{sec:dens} are stated in an $\varepsilon$--$T$--$N_0$ form in which the truncation
-parameter $T=T(\varepsilon)$ and then $N_0$ are chosen but not tracked. This is a matter of
-convenience rather than of principle: the tail estimate of Lemma~\ref{lem:trunc} is elementary
-(it uses only $q^{2}\le ab+1\le N^{2}+1$ for the prime squares $q^{2}$ in question), and the
-remaining ingredients are the finite congruence computations of
-Sections~\ref{sec:types} and~\ref{sec:opt}. The argument is therefore effective, and
-Remark~\ref{rem:explicitN0} below extracts an explicit (extremely weak) $N_0(\varepsilon)$ by
-tracking $T(\varepsilon)$, the tail sum over primes $q>T$, and the $O_T(1)$ CRT
-error. We stress that the proof of Theorem~\ref{thm:main} is logically
-independent of \cite{Sawhney}: no estimate of Sawhney's is used, and no ineffectivity is inherited
-from it. Li's theorem \cite{Li} is likewise not used in the proof of Theorem~\ref{thm:main}; it is
-quoted only for the exact extremal value $f(N)=\lfloor (N+18)/25\rfloor$ inside a single extremal
-class, in the surrounding discussion.
-\end{remark}
-
-\begin{remark}[An explicit, very weak $N_0$]\label{rem:explicitN0}
-The ineffectivity above is only a matter of convenience. Tracking the choices in
-Section~\ref{sec:dens} with deliberately crude bounds: truncating each Euler product at $T$
-moves the constants $K_2'$ and $J'$ by at most $8/T$ (each product tail is at most
-$2\sum_{q>T}q^{-2}\le 2/T$), so $T=\lceil 24/\varepsilon\rceil$ makes the density error at most
-$\varepsilon/3$ and also gives $3/T\le\varepsilon/3$ for the main term of
-Lemma~\ref{lem:trunc}; the remaining error terms are the $3\pi(N)$ of that lemma and the CRT
-error, which is at most the number $Q_T=\prod_{7\le q\le T}q^{2}\le e^{2T\log T}$ of residue classes
-involved. By Rosser's bound $\pi(x)<1.25506\,x/\log x$, the condition
-$\log N\ge 20332/\varepsilon$ makes $3\pi(N)\le\varepsilon N/(6M)$; it also implies
-$Q_T\le\varepsilon N/(6M)$ provided $10^{-100}\le\varepsilon\le 1/100$, since
-$\log Q_T\le 2T\log T$ with $T=\lceil 24/\varepsilon\rceil$ and
-$2T\log T\le 20332/\varepsilon-\log(6M/\varepsilon)$ throughout that range (for smaller
-$\varepsilon$ the same tracking gives $\log N_0(\varepsilon)=O(\varepsilon^{-1}\log(1/\varepsilon))$).
-Hence one may take
-\[
- N_0(\varepsilon)=\exp\bigl(20332/\varepsilon\bigr)\qquad(10^{-100}\le\varepsilon\le 1/100),
-\]
-and in particular $N_0(1/100)\le 10^{883008}$. These values are of course far from optimal; we
-record them only to show that an explicit threshold can be extracted from the argument.
+\begin{remark}[Effectivity and independence]\label{rem:ineff}
+All error terms in Sections~\ref{sec:dens} and~\ref{sec:pertype} are explicit
+(Proposition~\ref{prop:pertype}), and the explicit $N_0(\varepsilon)$ above is derived in
+Remark~\ref{rem:explicitN0}. It is extremely weak and recorded only to show that the argument is
+effective. We stress that the proof of Theorem~\ref{thm:main} is logically
+independent of \cite{Sawhney}: no estimate of Sawhney's is used. Li's theorem \cite{Li} is likewise not
+used in the proof of Theorem~\ref{thm:main}; it is quoted only for the exact extremal value
+$f(N)=\lfloor (N+18)/25\rfloor$ inside a single extremal class, in the surrounding discussion.
 \end{remark}
 
 \begin{remark}[Prior work and what is new]\label{rem:prior}
-The observation that the residues $7$ and $93$ modulo $100$ are compatible ``through $4$'', because
-$7\cdot 93+1=652=4\cdot 163$, is due to \textbf{AstroCat93} \cite{AstroCat}, whose verification write-up
-also isolates a sub-case of limiting density $0.02$; its overall bound is $\approx 0.0282$. That work
-does not show that density $1/50$ is \emph{attained} by an admissible set, and does not establish
-$1/50$ as the global stability threshold. What this note establishes is (i) that the full
-configuration $\{7,93\}\pmod{100}$ (and its mirror $\{43,57\}\pmod{100}$) is admissible and attains
-density exactly $1/50$, and (ii) the matching sharp upper bound of Theorem~\ref{thm:main}, obtained by
-reducing all mixed configurations to the single numerical inequality $72K_2'+828J'<18$ of
-Section~\ref{sec:opt}. Other community bounds in circulation are weaker: $\approx 0.0276$
-\cite{Bzanghi} and an existential $\eta=1/2000$ in the Lean work of
-\cite{Obstacle}. Neither the $1/50$ threshold nor the two constructions are stated in any of the
-works cited so far in this remark.
+The observation that the residues $7$ and $93$ modulo $100$ can be compatible ``through $4$'', because
+$7\cdot 93+1=652=4\cdot 163$, appears in the verification write-up of \textbf{AstroCat93}
+\cite{AstroCat}. Its case analysis contains a case (I.4: no element outside the two extremal classes,
+all elements odd) whose upper bound has limiting density $0.02$; its overall bound is $\approx 0.0282$.
+The sets $A_1$ and $A_2$ fall into that case, so that bound is in fact attained, but this is not stated
+there: \cite{AstroCat} does not exhibit an admissible set of density $1/50$ meeting both classes, and
+does not identify $1/50$ as the stability threshold. What this note establishes is (i) that the
+full configurations $\{7,93\}\pmod{100}$ and $\{43,57\}\pmod{100}$ are admissible and have density
+exactly $1/50$, and (ii) the matching sharp upper bound of Theorem~\ref{thm:main}, obtained by reducing
+all mixed configurations to the single numerical inequality $72K_2'+828J'<18$ of
+Section~\ref{sec:opt}. Other community bounds known to us are weaker: $\approx 0.0276$
+\cite{Bzanghi} and an existential $\eta=1/2000$ in the Lean work of \cite{Obstacle}. In a search of
+these works, of Sawhney's note, of the problem's page and forum thread, and of the other public
+repositories on the problem known to us (as of November 2026), we did not find the $1/50$ threshold or
+the two constructions stated.
 
 \emph{Independent simultaneous work.} The same threshold was obtained independently by
 L.~Culpitt \cite{Culpitt}. His repository became public on 1 November 2026, a few hours before the
 first public version of this note, and the author learned of it only in December 2026; neither
 work used the other. That work states that every admissible set not contained in a single
 extremal class has at most $N/50+30N^{0.81}$ elements, for every $N$, with the same two
-constructions (there $F$ and its mirror, which are $A_2$ and $A_1$), and it adds a structure
-theorem for sets of density close to $1/50$. Its reduction arrives at the same finite problem as
-Section~\ref{sec:opt} ($64$ closed sets and $439$ pairs), and its explicit error term is stronger
-than the $\varepsilon$ form of Theorem~\ref{thm:main}. Like the present note, it has not been
-refereed. The threshold $1/50$ and the two constructions should therefore be regarded as found
+constructions (there $F$ and its mirror, which are $A_2$ and $A_1$). Its reduction arrives at the
+same finite problem as Section~\ref{sec:opt} ($64$ closed sets and $439$ pairs), and its explicit
+error term is stronger than the $\varepsilon$ form of Theorem~\ref{thm:main}. It also contains a
+structure theorem for sets of density close to $1/50$, with an explicit threshold in $N$ and for
+densities above $1/50-0.0008$; Corollary~\ref{cor:second} below is a statement of the same kind,
+for all densities above the runner-up value $\approx 0.0171145$ but without an explicit error term.
+Like the present note, that work has not been refereed, and we have not verified its explicit
+bounds. The threshold $1/50$ and the two constructions should therefore be regarded as found
 independently by both. What is particular to the present work is the short self-contained proof in
 the $\varepsilon$ form and a complete Lean formalization of the upper bound of
 Theorem~\ref{thm:main} \cite{LeeLean}; in \cite{Culpitt} the Lean files cover the constructions and
@@ -231,30 +226,50 @@ mod $100$, whence $|A_i|=2N/100+O(1)=N/50+O(1)$.
 \end{proof}
 
 \begin{proposition}[Finite check]\label{prop:only-two}
-Among all pairs $\{u,v\}$ of residues mod $100$ with $u\equiv 7$, $v\equiv 18\pmod{25}$ (or vice
-versa), the only pairs for which $\{n\le N:\ n\equiv u\ \text{or}\ v\ (100)\}$ is admissible are
-$\{7,93\}$ and $\{43,57\}$.
+Let $u$ and $v$ be residues modulo $100$ with $u\equiv 7$ and $v\equiv 18\pmod{25}$. The set
+$\{n\in\N:\ n\equiv u\ \text{or}\ v\ (\mathrm{mod}\ 100)\}$ is admissible (equivalently, its
+intersection with $[N]$ is admissible for every $N$) if and only if
+$(u,v)\in\{(7,93),\,(57,43)\}$.
 \end{proposition}
 
 \begin{proof}
-There are $4\cdot 4=16$ such pairs, and for each the three conditions ($u^2+1$, $v^2+1$, $uv+1$ not
-squarefree by a local obstruction at $4$, $9$ or $25$) are decided by a direct computation modulo
-$900$. The enumeration was carried out by the author and independently by a referee whose report
-and code are distributed with \cite{LeeRepo}, and also checked against all actual integer pairs up
-to $20000$: for each of the remaining fourteen pairs that check exhibits explicit elements
-$a,b$ with $ab+1$ squarefree, so those class pairs are genuinely inadmissible and not merely
-unobstructed.
+``If'' is Proposition~\ref{prop:extremal}. For ``only if'', there are $4\cdot 4=16$ pairs
+$(u,v)$, with $u\in\{7,32,57,82\}$ and $v\in\{18,43,68,93\}$. For each of the fourteen pairs other than
+$(7,93)$ and $(57,43)$, Table~\ref{tab:witness} gives integers $a\equiv u$, $b\equiv v\pmod{100}$
+with $ab+1$ squarefree, so the corresponding set is not admissible.
 \end{proof}
 
-\begin{remark}[The cross-class check by hand]\label{rem:hand100}
-The cross-class part of the computation above can also be done by hand. Let $u\equiv 7\ (25)$ and
-$v\equiv 18\ (25)$. Then $uv+1\equiv 7\cdot 18+1=127\equiv 2\ (25)$, so $25\nmid uv+1$, and the only
-prime square that can obstruct $uv+1$ for every choice of integers $u,v$ in these classes is $4$.
-Hence we need
-$uv\equiv 3\ (4)$, i.e.\ $\{u\bmod 4,\ v\bmod 4\}=\{1,3\}$. Modulo $100$ the relevant residues are
-$u\in\{7,32,57,82\}$, with $u\equiv 3,0,1,2\ (4)$ respectively, and $v\in\{18,43,68,93\}$, with
-$v\equiv 2,3,0,1\ (4)$ respectively. The only pairs with $uv\equiv 3\ (4)$ are therefore
-$(u,v)=(7,93)$ and $(u,v)=(57,43)$, which are exactly the pairs underlying $A_1$ and $A_2$.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrl@{\qquad}rrrrl}
+\toprule
+$u$ & $v$ & $a$ & $b$ & $ab+1$ & $u$ & $v$ & $a$ & $b$ & $ab+1$\\
+\midrule
+7 & 18 & 7 & 18 & $127$ (prime) & 57 & 18 & 57 & 18 & $1027=13\cdot 79$\\
+7 & 43 & 7 & 43 & $302=2\cdot 151$ & 57 & 68 & 57 & 68 & $3877$ (prime)\\
+7 & 68 & 7 & 168 & $1177=11\cdot 107$ & 57 & 93 & 57 & 93 & $5302=2\cdot 11\cdot 241$\\
+32 & 18 & 32 & 18 & $577$ (prime) & 82 & 18 & 82 & 18 & $1477=7\cdot 211$\\
+32 & 43 & 32 & 143 & $4577=23\cdot 199$ & 82 & 43 & 82 & 43 & $3527$ (prime)\\
+32 & 68 & 32 & 68 & $2177=7\cdot 311$ & 82 & 68 & 82 & 168 & $13777=23\cdot 599$\\
+32 & 93 & 32 & 93 & $2977=13\cdot 229$ & 82 & 93 & 82 & 93 & $7627=29\cdot 263$\\
+\bottomrule
+\end{tabular}
+\caption{Witnesses for Proposition~\ref{prop:only-two}: for each of the fourteen inadmissible pairs
+$(u,v)$, integers $a\equiv u$ and $b\equiv v\pmod{100}$ with $ab+1$ squarefree (the smallest such
+$a$, and then the smallest $b$).}
+\label{tab:witness}
+\end{table}
+
+\begin{remark}[Why exactly these two pairs]\label{rem:hand100}
+The two surviving pairs can be found by hand. Let $u\equiv 7\ (25)$ and
+$v\equiv 18\ (25)$. Then $uv+1\equiv 7\cdot 18+1=127\equiv 2\ (25)$, so $25\nmid uv+1$. A residue class
+modulo $100$ does not fix residues modulo $9$ or modulo $q^2$ for primes $q\ge 7$, so the only prime
+square that can divide $ab+1$ for \emph{all} integers $a\equiv u$, $b\equiv v\pmod{100}$ is $4$.
+Hence an obstruction requires $uv\equiv 3\ (4)$, i.e.\ $\{u\bmod 4,\ v\bmod 4\}=\{1,3\}$. Modulo $100$
+the relevant residues are $u\in\{7,32,57,82\}$, with $u\equiv 3,0,1,2\ (4)$ respectively, and
+$v\in\{18,43,68,93\}$, with $v\equiv 2,3,0,1\ (4)$ respectively. The only pairs with $uv\equiv 3\ (4)$
+are therefore $(u,v)=(7,93)$ and $(u,v)=(57,43)$. That the other fourteen pairs are genuinely
+inadmissible, and not merely unobstructed, is what the witnesses of Table~\ref{tab:witness} show.
 \end{remark}
 
 \section{Types modulo $900$ and gluing}\label{sec:types}
@@ -273,7 +288,7 @@ For integers $a,b$ define the two sieve events
  P_b(a):\ \exists q\ \text{prime},\ q\ge 7,\ q^2\mid ab+1 .
 \]
 
-\begin{lemma}[Local facts; finite verification]\label{lem:F1}
+\begin{lemma}[Local facts]\label{lem:F1}
 \begin{enumerate}
 \item[(F1)] For every $n$, $n^2+1$ is divisible by neither $4$ nor $9$; it is divisible by $25$ if and
 only if $n\equiv 7$ or $18\pmod{25}$; no prime $p\equiv 3\pmod 4$ divides $n^2+1$; and for
@@ -314,52 +329,68 @@ $t\equiv-7^{-1}\equiv-18\equiv 7\ (25)$ (as $7\cdot 18=126\equiv 1$), so $t$ is 
 same computation with $7$ and $18$ interchanged gives the remaining statement.
 \end{proof}
 
-The local facts were verified computationally as well: (F1) for all primes $p<2000$, (F2) on $20{,}000$
-random pairs, and (F3) on all $900\times 900$ type pairs (see Section~\ref{sec:verif}).
+The statements (F1)--(F3) are proved above for all cases. As sanity checks, (F1) was also tested
+numerically for all primes $p<2000$ and (F2) on $20{,}000$ random pairs; (F3), and the signature data
+used in Section~\ref{sec:opt}, were checked exhaustively on all $900\times 900$ type pairs.
 
 \section{Uniform density bounds}\label{sec:dens}
 
 All bounds in this section are uniform in the ``pivot'' $b\le N$, which is what allows us to choose
-the witness $b$ depending on the set $A$.
+the witness $b$ depending on the set $A$. Every error term is explicit.
+
+For $T\ge 7$ define the truncated events
+\[
+ D_T(a):\ \exists p\in\Dset,\ p\le T,\ p^2\mid a^2+1;\qquad
+ P_{b,T}(a):\ \exists q\ \text{prime},\ 7\le q\le T,\ q^2\mid ab+1,
+\]
+and put $L_T=\prod_{7\le q\le T}q^2$ (product over primes). Both truncated events depend only on
+$a\bmod L_T$; for such an event $E_T$ write $\mathrm{dens}(E_T)$ for the proportion of residues
+$r\bmod L_T$ for which $E_T$ holds at $a\equiv r$.
 
 \begin{lemma}[Truncation]\label{lem:trunc}
-Let $T\ge 7$ and let $E$ be either of the events $P_b$, $D\wedge P_b$. For a fixed residue $s$ mod $M$,
-the count $\#\{a\le N:\ a\equiv s\ (M),\ E(a)\}$ differs from the corresponding count with all
-witnessing primes restricted to $q\le T$ by at most
+Let $T\ge 7$, $N\ge 1$, $b\le N$ and let $s$ be a residue mod $M$. Let $E$ be $P_b$ or $D\wedge P_b$,
+and let $E_T$ be $P_{b,T}$ or $D_T\wedge P_{b,T}$ respectively. Then
 \[
- 3\sum_{T<q\le N}\Bigl(\frac{N}{Mq^2}+1\Bigr)\ \le\ \frac{3N}{MT}+3\pi(N),
+ \#\{a\le N:\ a\equiv s\ (M),\ E(a)\}\ \le\ \mathrm{dens}(E_T)\,\frac{N}{M}\ +\ L_T\ +\
+ \frac{3N}{MT}\ +\ 3\pi(N).
 \]
-and the truncated count is an exact CRT count $\mathrm{dens}_T\cdot N/M+O_T(1)$. Only primes $q\le N$
-need be considered, since $q^2\le ab+1\le N^2+1$.
 \end{lemma}
 
-Indeed, if $E(a)$ holds while its $T$-truncation fails, some prime $q>T$ witnesses $D(a)$ or
-$P_b(a)$: the first alternative puts $a$ in two residue classes mod $q^2$ when $q\in\Dset$ (and is
-impossible for $q\notin\Dset$), the second in a single class, so at most three classes mod $q^2$ in
-all. Since $q\ge 7$ is coprime to $M$, each such class meets the fixed class $s$ mod $M$ in a single
-class mod $Mq^2$, which contains at most $N/(Mq^2)+1$ integers in $[N]$.
+\begin{proof}
+For $a\le N$ and $b\le N$, a prime $q$ with $q^2\mid a^2+1$ or $q^2\mid ab+1$ satisfies
+$q^2\le N^2+1$, hence $q\le N$. If $E(a)$ holds while $E_T(a)$ fails, then some prime $q$ with
+$T<q\le N$ witnesses $D(a)$ or $P_b(a)$: the first alternative puts $a$ in one of two residue classes
+mod $q^2$ (and is impossible for $q\notin\Dset$), the second in a single class, so in all $a$ lies in
+one of at most three classes mod $q^2$. Since $q\ge 7$ is coprime to $M$, each such class meets the class
+$s$ mod $M$ in a single class mod $Mq^2$, which contains at most $N/(Mq^2)+1$ integers in $[N]$. Summing,
+and using $\sum_{q>T}q^{-2}\le\sum_{n>T}n^{-2}\le 1/T$, the number of such $a$ is at most
+$3N/(MT)+3\pi(N)$.
 
-Given $\varepsilon>0$ we first choose $T=T(\varepsilon)$ so that the truncated CRT densities are within
-$\varepsilon/2$ of their limits and $3/T<\varepsilon/4$, and then $N_0$ so that
-$3\pi(N)+O_T(1)<\varepsilon N/(4M)$ for $N\ge N_0$. All constants below are limits of truncated products,
-and only upper bounds on them are used.
+It remains to count the $a\le N$, $a\equiv s\ (M)$, with $E_T(a)$. Since $\gcd(M,L_T)=1$, by the
+Chinese remainder theorem these $a$ lie in exactly $\mathrm{dens}(E_T)\,L_T$ residue classes modulo
+$ML_T$, each containing at most $N/(ML_T)+1$ integers in $[N]$; this gives at most
+$\mathrm{dens}(E_T)\,N/M+L_T$.
+\end{proof}
 
 \begin{lemma}[The $K_2'$ cap]\label{lem:K2}
-For every $\varepsilon>0$ there is $N_0$ such that for all $N\ge N_0$, all $b\le N$ and all residues
-$s$ mod $M$,
+For all $T\ge 7$, $N\ge 1$, $b\le N$ and all residues $s$ mod $M$,
 \[
- \#\{a\le N:\ a\equiv s\ (M),\ P_b(a)\}\ \le\ (K_2'+\varepsilon)\frac{N}{M},
- \qquad
+ \#\{a\le N:\ a\equiv s\ (M),\ P_b(a)\}\ \le\ K_2'\,\frac{N}{M}+L_T+\frac{3N}{MT}+3\pi(N),
+\]
+where
+\[
  K_2'=1-\prod_{q\ge 7}\bigl(1-q^{-2}\bigr)=1-\frac{9.375}{\pi^2}\approx 0.0501139 .
 \]
 \end{lemma}
 
 \begin{proof}
-By (F2) a witnessing prime satisfies $q\ge 7$ and $q\nmid b$; for such $q$ the condition
-$q^2\mid ab+1$ puts $a$ in a single residue class mod $q^2$, and the classes for distinct $q$ are
-independent by CRT. Hence the truncated density of $P_b$ is
-$1-\prod_{7\le q\le T,\,q\nmid b}(1-q^{-2})\le 1-\prod_{7\le q\le T}(1-q^{-2})$, and letting
-$T\to\infty$ in the majorant gives $K_2'$. Finally
+For a prime $q\ge 7$ with $q\nmid b$, the condition $q^2\mid ab+1$ puts $a$ in a single residue
+class mod $q^2$; for $q\mid b$ it is impossible. By the Chinese remainder theorem,
+\[
+ \mathrm{dens}(P_{b,T})=1-\prod_{7\le q\le T,\ q\nmid b}(1-q^{-2})\ \le\ 1-\prod_{7\le q\le T}(1-q^{-2})
+ \ \le\ 1-\prod_{q\ge 7}(1-q^{-2})=K_2'.
+\]
+Finally
 $\prod_{q\ge 7}(1-q^{-2})=\bigl(6/\pi^2\bigr)\big/\bigl(\tfrac34\cdot\tfrac89\cdot\tfrac{24}{25}\bigr)
 =9.375/\pi^2$, since $\tfrac34\cdot\tfrac89\cdot\tfrac{24}{25}=0.64$.
 Apply Lemma~\ref{lem:trunc}.
@@ -376,74 +407,98 @@ Put
  K_1=1-A_{\Dset}\approx 0.0273465,\qquad
  J'=K_1-Q\,\bigl(B_{\Dset}-A_{\Dset}\bigr)\approx 0.0142450 .
 \]
-Then for every $\varepsilon>0$ there is $N_0$ such that for all $N\ge N_0$, all $b\le N$ and all
-residues $s$ mod $M$ with $s\notin C$,
+Then for all $T\ge 7$, $N\ge 1$, $b\le N$ and all residues $s$ mod $M$,
 \[
- \#\{a\le N:\ a\equiv s\ (M),\ D(a)\wedge P_b(a)\}\ \le\ (J'+\varepsilon)\frac{N}{M}.
+ \#\{a\le N:\ a\equiv s\ (M),\ D(a)\wedge P_b(a)\}\ \le\ J'\,\frac{N}{M}+L_T+\frac{3N}{MT}+3\pi(N).
 \]
 \end{lemma}
 
 \begin{proof}
-By inclusion--exclusion, for the truncated events,
-\[
- \mathrm{dens}\bigl(D\wedge P_b\bigr)=1-\prod_\ell Y_\ell-\prod_\ell X_\ell+\prod_\ell Z_\ell,
-\]
-where $X_\ell, Y_\ell, Z_\ell$ are the local densities at $\ell$ of $\neg P_b$, $\neg D$ and
-$\neg D\wedge\neg P_b$ respectively, and $Z_\ell\le X_\ell$ at every prime. Explicitly: for
-$\ell\in\Dset$ the set $D_\ell=\{\pm r\}$ with $r^2\equiv-1\ (\ell^2)$ has two elements mod $\ell^2$,
-and $P_\ell=\{-b^{-1}\bmod \ell^2\}$ is a single class when $\ell\nmid b$, empty when $\ell\mid b$; for
-$\ell\ge 7$, $\ell\notin\Dset$ (i.e.\ $\ell\equiv 3\ (4)$, $\ell\ge 7$) the event $D$ is locally empty.
+By Lemma~\ref{lem:trunc} it suffices to show $\mathrm{dens}(D_T\wedge P_{b,T})\le J'$.
 
-The density is a product of positive local factors, so the dependence on $b$ may be analysed one prime
-at a time, all other factors held fixed, and the signs of the two possible changes do not depend on the
-other factors:
-\begin{itemize}
-\item If $\ell\mid b$ then $P_\ell=\emptyset$, and the change in the density relative to
-$\ell\nmid b$ is $(Z'-X')/\ell^2\le 0$ if $P_\ell$ would lie outside $D_\ell$, and $-X'/\ell^2\le 0$ if
-it would lie inside, where $X',Z'$ denote the products of the remaining local factors. So
-$\gcd(b,\ell)=1$ is the worse (larger) case.
-\item If $\ell\in\Dset$ and $P_\ell\subset D_\ell$ (equivalently $\ell^2\mid b^2+1$), then $Z_\ell$
-rises from $1-3/\ell^{2}$ to $1-2/\ell^{2}$, which raises the density. So coincidence is the worse case.
-\end{itemize}
-Taking the worst case at every prime simultaneously therefore majorizes every $b$. The constant
-$J'$ so obtained is a formal majorant: the worse alternative is taken independently at each prime,
-and no single integer $b$ need realize all of them at once (indeed $\ell^2\mid b^2+1$ can hold for
-only finitely many $\ell$, since $\ell^2\le b^2+1$); the bound is valid for every $b$ regardless.
-In that worst case
-$\prod Y=A_{\Dset}$, $\prod X=Q\,B_{\Dset}=1-K_2'$ and $\prod Z=Q\,A_{\Dset}$, giving
+\emph{Local factors.} For a prime $\ell$ with $7\le\ell\le T$, let $D_\ell=\{x\bmod\ell^2:\
+x^2\equiv-1\}$, which has two elements if $\ell\in\Dset$ and is empty otherwise (by (F1)), and
+$P_\ell=\{x\bmod\ell^2:\ bx\equiv-1\}$, which is a single class if $\ell\nmid b$ and empty if
+$\ell\mid b$. Put
 \[
- 1-A_{\Dset}-Q B_{\Dset}+Q A_{\Dset}=K_1-Q\bigl(B_{\Dset}-A_{\Dset}\bigr)=J' .
+ Y_\ell=1-\frac{|D_\ell|}{\ell^2},\qquad X_\ell=1-\frac{|P_\ell|}{\ell^2},\qquad
+ Z_\ell=1-\frac{|D_\ell\cup P_\ell|}{\ell^2},
 \]
-Finally $s\notin C$ guarantees, by (F1), that non-squarefreeness of $a^2+1$ is exactly the event $D(a)$,
-so the bound is applicable. Apply Lemma~\ref{lem:trunc}.
+the local densities of $\neg D$, $\neg P_b$ and $\neg D\wedge\neg P_b$. By inclusion--exclusion,
+$\Pr(D\wedge P)=1-\Pr(\neg D)-\Pr(\neg P)+\Pr(\neg D\wedge\neg P)$, and each of the last three
+probabilities factors over $\ell$ by the Chinese remainder theorem. Hence
+\[
+ \Phi(b):=\mathrm{dens}\bigl(D_T\wedge P_{b,T}\bigr)=1-\prod_\ell Y_\ell-\prod_\ell X_\ell+\prod_\ell Z_\ell ,
+\]
+where $\ell$ runs over the primes in $[7,T]$. The factors $Y_\ell$ do not depend on $b$.
+
+\emph{The possible local pairs.} The pair $(X_\ell,Z_\ell)$ takes one of the following values:
+\begin{itemize}
+\item $\ell\notin\Dset$: $(1,1)$ if $\ell\mid b$; $(1-\ell^{-2},\,1-\ell^{-2})$ if $\ell\nmid b$.
+\item $\ell\in\Dset$: $(1,\,1-2\ell^{-2})$ if $\ell\mid b$; $(1-\ell^{-2},\,1-3\ell^{-2})$ if
+$\ell\nmid b$ and $P_\ell\not\subseteq D_\ell$; $(1-\ell^{-2},\,1-2\ell^{-2})$ if $P_\ell\subseteq D_\ell$,
+i.e.\ $\ell^2\mid b^2+1$.
+\end{itemize}
+Call the last alternative in each line the \emph{worst} pair at $\ell$. In every case
+$0<Z_\ell\le X_\ell$.
+
+\emph{One prime at a time.} Fix $\ell$ and any admissible choice of pairs at the other primes, and put
+$X'=\prod_{k\ne\ell}X_k$, $Z'=\prod_{k\ne\ell}Z_k$, so that $0<Z'\le X'$. Then
+$\Phi=\mathrm{const}-X_\ell X'+Z_\ell Z'$, and replacing the pair at $\ell$ by the worst pair changes
+$\Phi$ by
+\[
+ \begin{array}{ll}
+ \ell^{-2}(X'-Z') & (\ell\notin\Dset,\ \text{starting from}\ \ell\mid b),\\
+ \ell^{-2}X' & (\ell\in\Dset,\ \text{starting from}\ \ell\mid b),\\
+ \ell^{-2}Z' & (\ell\in\Dset,\ \text{starting from the non-coincident pair}),
+ \end{array}
+\]
+all of which are $\ge 0$. Since this holds whatever the pairs at the other primes are, replacing the
+pairs one prime at a time, for $\ell=7,11,\dots$ up to $T$, never decreases $\Phi$. Hence $\Phi(b)$ is
+at most the value $J'_T$ obtained by taking the worst pair at every prime. This is a formal majorant:
+no single integer $b$ need realize all the worst pairs at once (indeed $\ell^2\mid b^2+1$ can hold for
+only finitely many $\ell$); the bound is valid for every $b$ regardless. With the worst pairs,
+$\prod Y=A_T$, $\prod X=Q_TB_T$ and $\prod Z=Q_TA_T$, where $A_T,B_T,Q_T$ denote the products defining
+$A_{\Dset},B_{\Dset},Q$ restricted to primes $\le T$; so
+\[
+ J'_T=1-A_T-Q_TB_T+Q_TA_T .
+\]
+
+\emph{Monotonicity in $T$.} Write $A,B,Q$ for current partial products. Including one more prime
+$p\in\Dset$, with $x=p^{-2}$, replaces $(A,B)$ by $(A(1-2x),B(1-x))$ and changes $J'_T$ by
+$x\bigl(2A(1-Q)+QB\bigr)>0$; including one more prime $p\equiv 3\ (4)$, $p\ge 7$, replaces $Q$ by
+$Q(1-x)$ and changes $J'_T$ by $xQ(B-A)>0$. Hence $J'_T$ increases with $T$, and
+$J'_T\le\lim_{T\to\infty}J'_T=1-A_{\Dset}-QB_{\Dset}+QA_{\Dset}=K_1-Q(B_{\Dset}-A_{\Dset})=J'$.
 \end{proof}
 
-The product formula underlying Lemma~\ref{lem:J} was checked exactly against full CRT-period counts on
-the prime sets $\{7,13\}$, $\{7,13,17\}$, $\{11,13,17\}$ and $\{7,11,13\}$, in each case with the
-maximum over $b$ equal to the predicted worst case. Empirically, for $a\le 10^{7}$ and pivots
-$b\in\{1,\,30030,\,9699690,\,9999991,\,99,\,3141,\,33459226\}$ (exhibiting $0$ to $3$ coincidences
-$\ell^2\mid b^2+1$), all observed densities matched the exact per-$b$ predictions ($|z|\le 0.4$), the
-largest observed $D\wedge P_b$ density being $0.01120<J'$. Pivots with $\ge 4$ coincidences were not
-tested.
+The bound of Lemma~\ref{lem:J} holds for every residue $s$. It is applied in
+Proposition~\ref{prop:pertype} only to types $s\notin C$, where by (F1) the non-squarefreeness of
+$a^2+1$ is exactly the event $D(a)$. As a sanity check, the product formula for $\Phi(b)$ was compared
+with exact counts over full CRT periods for the prime sets $\{7,13\}$, $\{7,13,17\}$, $\{11,13,17\}$ and
+$\{7,11,13\}$, in each case with the maximum over $b$ equal to the predicted worst case.
 
 \begin{table}[ht]
 \centering
-\begin{tabular}{llll}
+\begin{tabular}{lll}
 \toprule
-Constant & Definition & Value / enclosure \\
+Constant & Definition & Enclosure \\
 \midrule
-$A_{\Dset}$ & $\prod_{p\in\Dset}(1-2p^{-2})$ & $0.9726535060$\\
-$B_{\Dset}$ & $\prod_{p\in\Dset}(1-p^{-2})$ & $0.9862566747$\\
-$Q$ & $\prod_{p\equiv 3(4),\,p\ge 7}(1-p^{-2})$ & $0.9631226050$\\
-$K_1$ & $1-A_{\Dset}$ & $\approx 0.0273465$, \ $[0.02734649,\,0.02734654]$\\
-$K_2'$ & $1-\prod_{q\ge 7}(1-q^{-2})=1-9.375/\pi^2$ & $\approx 0.0501139$, \ $[0.05011390,\,0.05011395]$\\
-$J'$ & $K_1-Q(B_{\Dset}-A_{\Dset})$ & $\approx 0.0142450$, \ $[0.01424497,\,0.01424500]$\\
-generic $b$ & density of $D\wedge P_b$, no coincidences & $\approx 0.0012774$\\
+$A_{\Dset}$ & $\prod_{p\in\Dset}(1-2p^{-2})$ & $[0.9726534671,\ 0.9726535060]$\\
+$B_{\Dset}$ & $\prod_{p\in\Dset}(1-p^{-2})$ & $[0.9862566549,\ 0.9862566747]$\\
+$Q$ & $\prod_{p\equiv 3(4),\,p\ge 7}(1-p^{-2})$ & $[0.9631225857,\ 0.9631226050]$\\
+$K_1$ & $1-A_{\Dset}$ & $[0.0273464939,\ 0.0273465330]$\\
+$K_2'$ & $1-\prod_{q\ge 7}(1-q^{-2})=1-9.375/\pi^2$ & $0.0501139033\ldots$ (exact formula)\\
+$J'$ & $K_1-Q(B_{\Dset}-A_{\Dset})$ & $[0.0142449747,\ 0.0142449955]$\\
 \bottomrule
 \end{tabular}
-\caption{The density constants. Enclosures were obtained from partial products over primes up to
-$P=5\cdot 10^{7}$ with rigorous tails (using $\sum_{n>P}n^{-2}<1/(P-1)$); the author's independent
-computation used $P=2\cdot 10^{7}$ and agrees with these enclosures to within $2\cdot 10^{-7}$.}
+\caption{The density constants. The partial products are over primes up to $P=5\cdot 10^{7}$. For
+$c\in\{1,2\}$ the tail satisfies $1-c\tau\le\prod_{p>P}(1-cp^{-2})\le 1$ with
+$\tau=\sum_{n>P}n^{-2}<1/(P-1)$, which gives the enclosures for $A_{\Dset}$, $B_{\Dset}$, $Q$ and $K_1$.
+For $J'$ we use that $J'=1-A_{\Dset}(1-Q)-QB_{\Dset}$ is decreasing in each of $A_{\Dset}$, $B_{\Dset}$
+and $Q$ (since $0<Q<1$ and $A_{\Dset}<B_{\Dset}$): the lower end is $J'$ evaluated at the partial
+products and the upper end is $J'$ evaluated at the partial products multiplied by their tail lower
+bounds. Floating-point rounding (below $10^{-12}$) is included. A separate computation with
+$P=2\cdot 10^{7}$ agrees with these values.}
 \label{tab:consts}
 \end{table}
 
@@ -461,29 +516,27 @@ $s\in S$ define the weight
 \]
 
 \begin{proposition}\label{prop:pertype}
-For every $\varepsilon>0$ there is $N_0(\varepsilon)$ such that for all $N\ge N_0$ and all admissible
-$A\subseteq[N]$ with type set $S$,
+For all $T\ge 7$, $N\ge 1$ and all admissible $A\subseteq[N]$ with type set $S$,
 \[
- |A|\ \le\ \frac{N}{M}\sum_{s\in S}f(s,S)\ +\ \varepsilon N\ +\ O(M).
+ |A|\ \le\ \frac{N}{M}\sum_{s\in S}f(s,S)\ +\ \frac{3N}{T}\ +\ M\bigl(3\pi(N)+L_T+1\bigr).
 \]
 \end{proposition}
 
 \begin{proof}
 Write $A_s=\{a\in A:\ a\equiv s\ (M)\}$, so $|A|=\sum_{s\in S}|A_s|$. There are at most $M$ summands,
-so it suffices to bound each $|A_s|$ by $f(s,S)N/M+\varepsilon N/M+O(1)$.
+so it suffices to show
+$|A_s|\le f(s,S)N/M+3N/(MT)+3\pi(N)+L_T+1$ for each $s\in S$.
 
 If $s\in C$ is glued to every $t\in S$ we use the trivial bound $|A_s|\le N/M+1$.
 
 If $s\in C$ and some $t\in S$ is not glued to $s$, pick $b\in A$ of type $t$. By (F3) a $C$-type is
 glued to itself, so $t\ne s$ and hence $b\notin A_s$. For every $a\in A_s$, $ab+1$ is not squarefree
-and $(s,t)$ is not glued, so $P_b(a)$ holds by (F2). Lemma~\ref{lem:K2} gives
-$|A_s|\le (K_2'+\varepsilon)N/M$.
+and $(s,t)$ is not glued, so $P_b(a)$ holds by (F2). Lemma~\ref{lem:K2} gives the bound.
 
 If $s\notin C$ and $|A_s|\ge 2$, pick $b\in A_s$. By (F3), $(s,s)$ is not glued, so every
 $a\in A_s\setminus\{b\}$ satisfies $P_b(a)$ by (F2); and $a^2+1$ is not squarefree (diagonal
-admissibility) with $s\notin C$, so $D(a)$ holds by (F1). Lemma~\ref{lem:J} gives
-$|A_s|\le 1+(J'+\varepsilon)N/M$. If $|A_s|\le 1$ its contribution is at most $1$, which is absorbed in
-the $O(M)$ term.
+admissibility) with $s\notin C$, so $D(a)$ holds by (F1). Lemma~\ref{lem:J} bounds the number of such
+$a$, and the element $b$ itself accounts for the $+1$. If $|A_s|\le 1$ the bound is trivial.
 \end{proof}
 
 \begin{remark}[The diagonal condition is essential]\label{rem:diagonal}
@@ -519,29 +572,36 @@ signatures: define the symmetric relation
 \[
  (a,b)\ R\ (a',b')\quad\Longleftrightarrow\quad 4\mid aa'+1\ \ \text{or}\ \ 9\mid bb'+1 .
 \]
-That $R$ computes gluing correctly in all the relevant cases was verified exhaustively over all
-$900\times 900$ type pairs. Moreover all $23$ non-$C$ types of a given signature behave identically
-towards every $C$-type (verified exhaustively), and each carries the same weight $J'$; so a
-configuration is determined, for the purposes of $F$, by
+That $R$ computes gluing correctly in all these cases was verified exhaustively over all
+$900\times 900$ type pairs. In particular all $23$ non-$C$ types of a given signature behave
+identically towards every $C$-type, and each carries the same weight $J'$; the gluing between two
+non-$C$ types plays no role, since their weight is $J'$ in any case.
+
+\emph{Filling.} If $S$ contains some non-$C$ type of signature $g$, adding to $S$ the remaining non-$C$
+types of signature $g$ does not change the weight of any $C$-type (whether a $C$-type is glued to a
+non-$C$ type depends only on the signature of the latter) and adds $J'>0$ for each added type. Hence
+$F$ does not decrease, the set stays in $\Sigma$, and we may assume that every represented non-$C$
+signature group is filled. For such $S$, the value $F(S)$ is determined by
 \[
  (G_7,\ G_{18},\ Y)\subseteq (\Z/4\times\Z/9)^3,
 \]
-the signature sets of the $7$-class types present, of the $18$-class types present, and of the non-$C$
-groups present. For a signature set $X$ write $R(X)=\bigcap_{i\in X}R(i)$ (with $R(\emptyset)$ the full
-set of $36$ signatures). A signature set is \emph{Galois-closed} if it is of the form $R(X)$,
-equivalently $R(R(X))=X$.
+the signature sets of the $7$-class types present, of the $18$-class types present, and of the
+(filled) non-$C$ groups present. For a signature set $X$ write $R(X)=\bigcap_{i\in X}R(i)$ (with
+$R(\emptyset)$ the full set of $36$ signatures). A signature set is \emph{Galois-closed} if it is of
+the form $R(X)$, equivalently $R(R(X))=X$.
 
 \begin{lemma}[Closure reduction]\label{lem:closure}
-The maximum of $F$ over $\Sigma$ is attained at a configuration whose governing signature sets are
-Galois-closed. There are exactly $64$ Galois-closed signature sets, and exactly $441$ ordered pairs
-$(A,B)$ of them satisfying the compatibility constraint $R(A)\subseteq B$; excluding the two pairs
-in which one side is empty and the other is the full set of $36$ signatures, which correspond to
-configurations contained in a single extremal class and so lie outside $\Sigma$, leaves $439$ pairs.
+The maximum of $F$ over $\Sigma$ is attained at a configuration of the form $(A,B,A\cap B)$, where $A$
+and $B$ are Galois-closed and satisfy the compatibility constraint $R(A)\subseteq B$. There are
+exactly $64$ Galois-closed signature sets and exactly $441$ compatible ordered pairs $(A,B)$; excluding
+the two pairs in which one side is empty and the other is the full set of $36$ signatures, which
+correspond to configurations contained in a single extremal class and so lie outside $\Sigma$, leaves
+$439$ pairs.
 \end{lemma}
 
 \begin{proof}
-Let $(G_7, G_{18}, Y)$ be a configuration in $\Sigma$, so $G_{18} \cup Y$ and $G_7 \cup Y$ are both
-nonempty. Write $W_7 = G_7 \cap R(G_{18} \cup Y)$ and $W_{18} = G_{18} \cap R(G_7 \cup Y)$ for the
+Let $(G_7, G_{18}, Y)$ be a filled configuration in $\Sigma$, so $G_{18} \cup Y$ and $G_7 \cup Y$ are
+both nonempty. Write $W_7 = G_7 \cap R(G_{18} \cup Y)$ and $W_{18} = G_{18} \cap R(G_7 \cup Y)$ for the
 signature sets receiving weight $1$ on each side, and set $A = R(W_{18})$ and $B = R(W_7)$, which
 are Galois-closed. Every $i \in G_7$ is $R$-related to each $w \in W_{18} \subseteq G_{18}$, since
 $w \in R(G_7 \cup Y)$ means $w$ is glued to every signature in $G_7 \cup Y$; by symmetry of $R$ this
@@ -553,40 +613,40 @@ $A \cap R(B \cup (A \cap B)) = A \cap R(B) \supseteq W_7$, because $R(B) = R(R(W
 and $W_7 \subseteq G_7 \subseteq A$; likewise on the $18$-side. Hence the replacement enlarges
 $G_7$, $G_{18}$, $Y$ and both weight-$1$ sets, and every added signature carries positive weight
 ($K_2' > 0$ for class signatures, $23J' > 0$ for non-$C$ signatures), so $F$ does not decrease.
-Therefore the maximum of $F$ over $\Sigma$ is attained at a configuration whose governing signature
-sets are Galois-closed.
+
+For the counts: since $R(X)=\bigcap_{i\in X}R(i)$, the Galois-closed sets are exactly the
+intersections of subfamilies of the $36$ sets $R(i)$, the empty intersection being the full set.
+Closing the list $\{R(i)\}$ under pairwise intersection is a finite computation; it yields exactly the
+$64$ sets of Remark~\ref{rem:closedlist}, each of which satisfies $R(R(X))=X$. The $441$ compatible
+pairs, counted by the family of $A$ in that remark, are: $A=\emptyset$: $1$ (only $B$ = full set);
+$A$ = full set: $64$; $A$ a singleton: $12\cdot 2=24$; $A$ the dual of a singleton: $12\cdot 16=192$;
+$A$ a two-element set: $30\cdot 4=120$; $A$ a row: $6\cdot 4=24$; $A$ a column: $2\cdot 8=16$. In
+each case the number is the number of closed sets containing $R(A)$, and the total is $441$.
 \end{proof}
 
 \begin{remark}[Explicit list of the Galois-closed sets]\label{rem:closedlist}
-The $64$ closed sets can be written down by hand, so that the enumeration in
-Lemma~\ref{lem:closure} is checkable in principle without a computer. Identify the $36$ signatures
-with pairs $(u,v)\in(\Z/4)\times(\Z/9)$ as above. Compatibility of two
+Identify the $36$ signatures with pairs $(u,v)\in(\Z/4)\times(\Z/9)$ as above. Compatibility of two
 signatures is the \emph{disjunction} of the mod-$4$ and the mod-$9$ condition, so for a single
 signature $i=(a,b)$,
 \[
  R(i)=\bigl(R_4(a)\times \Z/9\bigr)\ \cup\ \bigl(\Z/4\times R_9(b)\bigr),
 \]
 where $R_4(a)=\{u:\,4\mid ua+1\}$ and $R_9(b)=\{v:\,9\mid vb+1\}$; these are singletons when $a$ is
-odd, resp.\ when $3\nmid b$, and empty otherwise. Intersecting such sets, one finds that the Galois-closed
-signature sets are exactly:
+odd, resp.\ when $3\nmid b$, and empty otherwise. So $R(i)$ is empty, a column $\{u\}\times\Z/9$, a row
+$\Z/4\times\{v\}$, or a ``cross'' (row $\cup$ column) of size $12$. Intersecting such sets, one finds
+that the Galois-closed signature sets are exactly:
 \begin{enumerate}
 \item the empty set \hfill($1$ set);
 \item the full set of all $36$ signatures \hfill($1$);
 \item the singletons $\{(u,v)\}$ with $u\in\{1,3\}$ and $v$ a unit mod $9$ \hfill($12$);
 \item their duals $R(\{(u,v)\})$, each of size $12$ \hfill($12$);
 \item the two-element sets $\{(1,v_1),(3,v_2)\}$ with $v_1\neq v_2$ units mod $9$ \hfill($30$);
-\item the sets $(\Z/4)\times\{v\}$, of size $4$, with $v$ a unit mod $9$ \hfill($6$);
-\item the sets $\{u\}\times(\Z/9)$, of size $9$, with $u\in\{1,3\}$ \hfill($2$).
+\item the rows $(\Z/4)\times\{v\}$, of size $4$, with $v$ a unit mod $9$ \hfill($6$);
+\item the columns $\{u\}\times(\Z/9)$, of size $9$, with $u\in\{1,3\}$ \hfill($2$).
 \end{enumerate}
-Families (1), (2), (5), (6), (7) are preserved by $R$ (as families), while $R$ exchanges families (3) and (4).
-The total is $1+1+12+12+30+6+2=64$, in agreement with the enumeration.
+$R$ exchanges families (1) and (2), exchanges families (3) and (4), and maps each of families (5), (6)
+and (7) to itself. The total is $1+1+12+12+30+6+2=64$.
 \end{remark}
-
-% Note: the enumeration behind the count above is implemented in opt_closure.py (which verifies
-% R(R(X)) = X for each enumerated closed set and cross-validates F against its definition on all
-% 900 types, including 3000 random type sets). The computational conclusions of the theorem below
-% were obtained by three independent solvers: two 0--1 programs on the reduced model and the
-% exhaustive enumeration over the Galois-closed sets.
 
 \subsection{The computation and its outcome}
 
@@ -594,48 +654,93 @@ The total is $1+1+12+12+30+6+2=64$, in agreement with the enumeration.
 \[
  \max_{S\in\Sigma} F(S)=\frac{18}{900}=\frac{1}{50},
 \]
-and the maximum is attained by exactly two configurations, namely
+and the maximum is attained by exactly two type sets, namely
 \[
  S_1=\{s:\ s\bmod 100\in\{7,93\}\},\qquad S_2=\{s:\ s\bmod 100\in\{43,57\}\},
 \]
-each consisting of $18$ types, all of weight $f(s,S_i)=1$. Among the Galois-closed
-configurations, the second largest value of $F$ is attained at $S=\Z/900\Z$ (all types present)
-and equals
+each consisting of $18$ types, all of weight $f(s,S_i)=1$. Among the configurations in $\Sigma$, the
+second largest value of $F$ on Galois-closed configurations is attained at $S=\Z/900\Z$ (all types
+present) and equals
 \[
  \frac{72K_2'+828J'}{900}=\frac{3.60820+11.79484}{900}=\frac{15.40304}{900}\approx 0.0171145<\frac{1}{50};
 \]
-this is also the largest value among configurations containing at least one type outside $C$.
+this is also the largest value of $F$ among type sets in $\Sigma$ containing at least one type outside
+$C$. The next value below it on closed configurations is
+$(9+36K_2'+207J')/900\approx 0.0152809$.
 \end{theorem}
 
-All decimal values quoted in this section are rounded for display; the underlying computations use
-the unrounded constants (e.g.\ $J'=0.0142449748\ldots$, not the rounded $0.0142450$). The rounding
-affects only the fifth decimal place of the products above and none of the inequalities used.
+\begin{proof}
+By the filling step and Lemma~\ref{lem:closure}, every $S\in\Sigma$ has
+$F(S)\le F(A,B,A\cap B)$ for one of the $439$ pairs. For each pair, the type set
+$\{s\in C:\ s\equiv 7\ (25),\ \sigma(s)\in A\}\cup\{s\in C:\ s\equiv 18\ (25),\ \sigma(s)\in B\}\cup
+\{s\notin C:\ \sigma(s)\in A\cap B\}$ was formed explicitly and its weights were computed from the
+definition of $f(s,S)$ on all $900$ types, giving integers $(n_1,n_K,n_J)$, the numbers of types of
+weight $1$, $K_2'$ and $J'$, with
+\[
+ F=\frac{n_1+n_KK_2'+n_JJ'}{900}.
+\]
+These integer triples are exact; only $16$ distinct triples occur, and they are listed in
+Table~\ref{tab:triples}. Comparing them requires only the enclosures of Table~\ref{tab:consts}:
+the value $18$ occurs for exactly two pairs, which realize $S_1$ and $S_2$; every other triple has
+$n_1+n_KK_2'+n_JJ'\le 15.4031<18$; and the lower end for $(0,72,828)$, $15.4030$, exceeds the upper end
+$13.7529$ for every other triple. For the statement about non-$C$ types: if $S\in\Sigma$ contains a
+non-$C$ type then $Y\ne\emptyset$, the closed replacement keeps $A\cap B\supseteq Y\neq\emptyset$,
+and among the closed configurations with $A\cap B\ne\emptyset$ the largest value is that of
+$(0,72,828)$.
+
+Uniqueness among all type sets: if $F(S)=1/50$ for some $S\in\Sigma$, its closed replacement has
+$F\ge 1/50$, so it is $S_1$ or $S_2$, and $S$ is contained in it. A proper subset of $S_i$ has at most
+$17$ types, each of weight at most $1$, so $F(S)\le 17/900$; hence $S=S_i$.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrc@{\qquad}rrrrc}
+\toprule
+$n_1$ & $n_K$ & $n_J$ & pairs & $900F$ & $n_1$ & $n_K$ & $n_J$ & pairs & $900F$\\
+\midrule
+18 & 0 & 0 & 2 & $18$ & 4 & 36 & 92 & 12 & $7.1146$\\
+0 & 72 & 828 & 1 & $15.4030$ & 2 & 22 & 207 & 12 & $6.0512$\\
+9 & 36 & 207 & 4 & $13.7528$ & 5 & 11 & 23 & 24 & $5.8789$\\
+12 & 25 & 23 & 24 & $13.5805$ & 2 & 36 & 46 & 60 & $4.4594$\\
+13 & 0 & 0 & 24 & $13$ & 2 & 22 & 92 & 12 & $4.4130$\\
+10 & 11 & 23 & 24 & $10.8789$ & 4 & 0 & 0 & 30 & $4$\\
+8 & 0 & 0 & 6 & $8$ & 3 & 11 & 23 & 120 & $3.8789$\\
+1 & 47 & 276 & 24 & $7.2870$ & 2 & 22 & 46 & 60 & $3.7578$\\
+\bottomrule
+\end{tabular}
+\caption{The $16$ distinct weight-count triples over the $439$ compatible closed pairs in $\Sigma$,
+with the number of pairs giving each triple and $900F=n_1+n_KK_2'+n_JJ'$ to four decimals. The full
+list of pairs is the file \texttt{closed\_pairs.tsv} in \cite{LeeRepo}.}
+\label{tab:triples}
+\end{table}
+
+All decimal values quoted in this section are rounded for display; the comparisons above use the
+enclosures of Table~\ref{tab:consts} (e.g.\ $J'=0.01424497\ldots$, not the rounded $0.0142450$).
 Both extremal values in Theorem~\ref{thm:opt} are values of the upper-bound functional $F$; in
 particular the runner-up value is not the density of an admissible set, only the value of $F$ at
 the all-types configuration (compare Section~\ref{sec:small}, where the largest admissible sets
 using types outside $C$ have about $0.0155N$ elements in the computed range).
 
-The optimum was computed in three ways, one by the author and two by an independent referee:
-\begin{enumerate}
-\item a CBC $0$--$1$ integer program on the reduced model ($72$ binary variables for $C$-types, $36$ for
-the non-$C$ signature groups, plus full-weight indicator variables), by the author
-(\texttt{typebound.py});
-\item an exhaustive enumeration over the $64$ Galois-closed signature sets ($439$ valid pairs), with
-each candidate realized as an explicit type set and $F$ evaluated directly from its definition on all
-$900$ types (\texttt{opt\_closure.py}, independent referee);
-\item a HiGHS MILP on the reduced model with no-good cuts, enumerating \emph{all} optimal solutions and
-the next value below them (\texttt{opt\_milp\_reduced.py}, independent referee).
-\end{enumerate}
-No brute-force search over subsets of $\Z/900\Z$ was performed, and none is needed. As a
-cross-validation, $3000$ random admissible configurations $S$ were evaluated directly and none
-exceeded $18/900$.
+\emph{How the computation was done and checked.} The certificate for Theorem~\ref{thm:opt} is the
+exhaustive enumeration just described, which uses only integer arithmetic and the enclosures of
+Table~\ref{tab:consts}; it is implemented in \texttt{cert848.py}, which recomputes from the definitions
+the gluing relation, the checks of (F3) and of the signature reduction, the $64$ closed sets, the $441$
+pairs and the table of triples, and writes \texttt{closed\_pairs.tsv}. The value was also obtained by
+three other programs, which serve as floating-point cross-checks: a CBC $0$--$1$ integer program on the
+reduced model (\texttt{typebound.py}: $72$ binary variables for $C$-types, $36$ for the non-$C$
+signature groups, plus full-weight indicator variables), and, written separately without access to
+that program (see the Acknowledgments), an enumeration over the closed sets (\texttt{opt\_closure.py})
+and a HiGHS mixed-integer program on the reduced model with no-good cuts, enumerating all optimal
+solutions and the next value below them (\texttt{opt\_milp\_reduced.py}). All four agree. As a further
+sanity check, $F$ was evaluated directly on $3000$ random type sets, none of which exceeded $18/900$.
 
 \begin{remark}[The binding inequality and its robustness]\label{rem:binding}
 Theorem~\ref{thm:opt} reduces the whole stability statement to the single numerical inequality
 \[
  72K_2'+828J'\ <\ 18 ,
 \]
-which holds with room to spare: $72K_2'+828J'=15.40304$. At the true value of $K_2'$ the inequality
+which holds with room to spare: $72K_2'+828J'\le 15.40306$. At the true value of $K_2'$ the inequality
 would still hold for any $J'<0.01738$. It is, however, genuinely necessary to use the refined constant
 $J'$ rather than $K_1$: replacing $J'$ by $K_1$ gives $(72K_2'+828K_1)/900\approx 0.0292>1/50$.
 \end{remark}
@@ -643,22 +748,34 @@ $J'$ rather than $K_1$: replacing $J'$ by $K_1$ gives $(72K_2'+828K_1)/900\appro
 \section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Let $\varepsilon>0$. Let $A\subseteq[N]$ be admissible, contained in neither extremal class, and let
-$S\subseteq\Z/900\Z$ be its set of types. If some $a\in A$ has $a\not\equiv 7\ (25)$ then its type
-$s$ satisfies $s\not\equiv 7\ (25)$, and similarly for $18$; hence $S\in\Sigma$.
-
-By Proposition~\ref{prop:pertype} (applied with $\varepsilon/2$) and Theorem~\ref{thm:opt},
+Let $0<\varepsilon\le 1/2$ (for larger $\varepsilon$ use $N_0(1/2)$). Let $A\subseteq[N]$ be
+admissible, contained in neither extremal class, and let $S\subseteq\Z/900\Z$ be its set of types. If
+some $a\in A$ has $a\not\equiv 7\ (25)$ then its type $s$ satisfies $s\not\equiv 7\ (25)$, and
+similarly for $18$; hence $S\in\Sigma$. By Proposition~\ref{prop:pertype} with $T=\lceil
+6/\varepsilon\rceil$ and Theorem~\ref{thm:opt},
 \[
- |A|\ \le\ N\,F(S)+\frac{\varepsilon}{2}N+O(900)\ \le\ \frac{N}{50}+\frac{\varepsilon}{2}N+O(900),
+ |A|\ \le\ \frac{N}{50}+\frac{3N}{T}+900\bigl(3\pi(N)+L_T+1\bigr)
+ \ \le\ \frac{N}{50}+\frac{\varepsilon}{2}N+2700\,\pi(N)+900(L_T+1).
 \]
-which is at most $(1/50+\varepsilon)N$ once $N\ge N_0(\varepsilon)$ with $N_0$ large enough to absorb
-the $O(900)$ term. This proves the upper bound.
+Remark~\ref{rem:explicitN0} shows that the last two terms are each at most $\varepsilon N/4$ when
+$N\ge\exp(13555/\varepsilon)$. This proves the upper bound.
 
 Sharpness is Proposition~\ref{prop:extremal}: $A_1$ and $A_2$ are admissible, meet both classes, and
-have $N/50+O(1)$ elements. That these are, within the mod-$900$ type framework, the only configurations
-attaining the bound is the uniqueness statement of Theorem~\ref{thm:opt}, together with
-Proposition~\ref{prop:only-two}.
+have $N/50+O(1)$ elements. That these are, at the level of residue classes modulo $900$, the only
+configurations attaining the bound is the uniqueness statement of Theorem~\ref{thm:opt}.
 \end{proof}
+
+\begin{remark}[The explicit $N_0$]\label{rem:explicitN0}
+Let $0<\varepsilon\le 1/2$, $T=\lceil 6/\varepsilon\rceil$ (so $T\ge 12$), and $\log N\ge
+13555/\varepsilon$. By Rosser and Schoenfeld \cite{RosserSchoenfeld}, $\pi(x)<1.25506\,x/\log x$ for
+$x>1$, so $2700\,\pi(N)\le 2700\cdot 1.25506\,N\varepsilon/13555<\varepsilon N/4$. By the same paper,
+$\theta(x)=\sum_{p\le x}\log p<1.01624\,x$ for $x>0$, so
+$L_T\le e^{2\theta(T)}<e^{2.04T}\le e^{12.24/\varepsilon+2.04}$; hence
+$\log\bigl(3600(L_T+1)/\varepsilon\bigr)\le 12.25/\varepsilon+2.05+\log 3600+\log(1/\varepsilon)
+<13555/\varepsilon\le\log N$, i.e.\ $900(L_T+1)<\varepsilon N/4$. So
+$N_0(\varepsilon)=\exp(13555/\varepsilon)$ works for $0<\varepsilon\le 1/2$; for example
+$N_0(1/100)\le 10^{588687}$. These values are of course far from optimal.
+\end{remark}
 
 \begin{corollary}[Second-level stability]\label{cor:second}
 For every $\varepsilon>0$ there is $N_0(\varepsilon)$ such that for all $N\ge N_0(\varepsilon)$,
@@ -671,30 +788,28 @@ contained in one of the two extremal configurations.
 \end{corollary}
 
 \begin{proof}
-Let $S$ be the type set of $A$, with configuration $(G_7,G_{18},Y)$. By
-Proposition~\ref{prop:pertype} applied with $\varepsilon/2$,
-$N\,F(S)\ge |A|-\frac{\varepsilon}{2}N-O(900)$, so
-$F(S)>(72K_2'+828J')/900$ for $N$ large. Apply the replacement of
-Lemma~\ref{lem:closure}: the closed configuration
-$\bigl(R(W_{18}),\, R(W_7),\, R(W_{18})\cap R(W_7)\bigr)$ has $F$ at least that of $S$, and its
-realized type set contains $S$. By Theorem~\ref{thm:opt}, the only closed configurations in
-$\Sigma$ with $F$ above the runner-up value $(72K_2'+828J')/900$ are the two maximizers $S_1$ and
-$S_2$ (the enumeration has no value strictly between the runner-up and $18/900$). Hence
-$S\subseteq S_1$ or $S\subseteq S_2$, and reading residues modulo $100$ gives $A\subseteq A_1$ or
-$A\subseteq A_2$.
+Let $S\in\Sigma$ be the type set of $A$. By Proposition~\ref{prop:pertype} (with $T$ and $N$ chosen as
+in the proof of Theorem~\ref{thm:main}, with $\varepsilon/2$ in place of $\varepsilon$),
+$N\,F(S)\ge |A|-\frac{\varepsilon}{2}N$, so $F(S)>(72K_2'+828J')/900$. Fill $S$ and apply the
+replacement of Lemma~\ref{lem:closure}: the closed configuration has $F$ at least $F(S)$, and its
+realized type set contains $S$. By Theorem~\ref{thm:opt}, the only closed configurations in $\Sigma$
+with $F$ above the runner-up value are the two maximizers $S_1$ and $S_2$ (there is no value strictly
+between the runner-up and $18/900$). Hence $S\subseteq S_1$ or $S\subseteq S_2$, and reading residues
+modulo $100$ gives $A\subseteq A_1$ or $A\subseteq A_2$.
 \end{proof}
 
 \section{Numerical evidence for small \texorpdfstring{$N$}{N}}\label{sec:small}
 
-Exact maximum-clique computations in the compatibility graph on
-$\{n\le N:\ n^2+1\ \text{not squarefree}\}$ give the following (these are consistent with, but of
-course weak evidence for, an asymptotic statement):
+Exact maximum-clique computations in the compatibility graph on the set
+$\{n\le N:\ n^2+1\ \text{not squarefree}\}$ give the following. These are heuristic observations only:
+they are consistent with, but of course weak evidence for, an asymptotic statement, and the data are
+in \cite{LeeRepo}.
 \begin{itemize}
 \item For every $N\le 10000$, the overall maximum admissible size equals
 $|\{n\le N:\ n\equiv 7\ (25)\}|$, in agreement with Theorem~\ref{thm:li}.
 \item For every $N$ with $557\le N\le 10000$, the largest admissible set not contained in a single
-mod-$25$ class is exactly the $\{7,93\}$ (or $\{43,57\}$) mod $100$ set. For some $N\le 556$ it is one
-element larger.
+mod-$25$ class is exactly the $\{7,93\}$ (or $\{43,57\}$) mod $100$ set; for some smaller $N$ a
+slightly larger such set exists.
 \item The largest admissible set containing an element whose type lies outside $C$ has about $0.0155N$
 elements for $N=4000$--$10000$, below the asymptotic runner-up value $0.0171145$ of
 Theorem~\ref{thm:opt}.
@@ -702,117 +817,94 @@ Theorem~\ref{thm:opt}.
 
 \section{Computational components and verification status}\label{sec:verif}
 
-We separate clearly what is computed, what is verified, and what is quoted as context.
+We separate clearly what is computed, what is checked, and what is quoted as context.
 
 \paragraph{(A) Finite computations entering the proof of Theorem~\ref{thm:main}.}
 \begin{enumerate}
-\item \emph{Local and gluing checks mod $900$.} The facts (F1)--(F3) of Lemma~\ref{lem:F1}, the
-signature reduction data (that all $23$ non-$C$ types of a signature behave identically towards each
-$C$-type, and that the relation $R$ reproduces gluing in all cross-class and $C$/non-$C$ cases), and
-Proposition~\ref{prop:only-two}, were verified by direct enumeration: (F1) for all primes $p<2000$,
-(F2) on $20{,}000$ random pairs, (F3) and the signature data on all $900\times 900$ type pairs, and
-the mod-$100$ cross-class pairs exhaustively (and against all integer pairs up to $20000$).
-\item \emph{The mod-$900$ maximization.} Theorem~\ref{thm:opt} is a finite computation, performed by
-the three programs listed in Section~\ref{sec:opt}: the author's CBC $0$--$1$ program, and two
-programs written separately by an independent referee (the exhaustive enumeration over the $64$
-Galois-closed candidate configurations, which relies on the closure reduction of
-Lemma~\ref{lem:closure}, and a HiGHS MILP solve). The author's program shares no code with the
-referee's; all three agree on the optimal value and on the extremal configurations.
+\item \emph{Gluing and signature data mod $900$} (Lemma~\ref{lem:F1}(F3) and Section~\ref{sec:opt}):
+exhaustive over all $900\times 900$ type pairs.
+\item \emph{The mod-$900$ maximization} (Theorem~\ref{thm:opt}): the exact enumeration
+\texttt{cert848.py}, with output \texttt{closed\_pairs.tsv}, cross-checked by three further
+programs as described after Theorem~\ref{thm:opt}.
+\item \emph{The constants} (Table~\ref{tab:consts}): \texttt{consts848.py}, with the tail argument in
+the caption of that table.
 \end{enumerate}
+Proposition~\ref{prop:only-two} is not used in the proof of Theorem~\ref{thm:main}; its witnesses are
+listed in Table~\ref{tab:witness}.
 
-\paragraph{(B) The verified numerical range.}
-A separate computation certifies the exact extremal bound of Theorem~\ref{thm:li} in a finite
-range, by an explicit ``seating-chart'' (colouring) certificate. The generator
-(\texttt{gen848.c}) emits, for each plateau of the counting function
-$N\mapsto\lfloor(N+18)/25\rfloor$, the plateau endpoints and the associated witness data; an
-independently written checker (\texttt{check848.c}, written from the format specification alone
-and using a different squarefree test) re-reads this output and verifies each plateau, so that an
-error in the generator cannot be absorbed silently. The conclusion certified is: for every
-\[
-N \le 9{,}999{,}981,
-\]
-comprising $399{,}999$ plateaus, every admissible $A\subseteq[1,N]$ satisfies
-$|A|\le\#\{n\le N:\ n\equiv 7\ (25)\}$. The certificate files have SHA-256 checksums
-\[
-\begin{aligned}
-\texttt{global:}\ &\texttt{caa830054e120c7743031f8a1a3ec299365638f7}\\
-&\texttt{a51b09a700baa9b5e54d94a1},\\
-\texttt{deltas:}\ &\texttt{e78da84a7cbe1469959bca822738c27581a732ed8a8bf4}\\
-&\texttt{df650a088f382a39d8},
-\end{aligned}
-\]
-(MD5: \texttt{e5b8573a1f1a0bc8bfe2a24651178195} and \texttt{e3330948328e523d101cd715af0f6a0a}
-respectively; the archive \texttt{certs\_1e7.tgz} containing them has SHA-256
-\texttt{680c3faa17589be8ba2772aa848103f1c499a928332d4696c6f5e3d7e87f804a}). Both programs are
-distributed with the code (see (D) below). We stress that this computation does not enter the
-proof of Theorem~\ref{thm:main}: it corroborates the exact value $f(N)$ of
-Theorem~\ref{thm:li} in the accessible range, independently of Li's formalization.
-
-\paragraph{(C) Independent rebuild of Li's formalization.}
-Theorem~\ref{thm:li} relies on the Lean formalization of Li
-\cite{Li,LiRepo}. We did not take the published build artefacts on trust. Instead we rebuilt the
-project (the $30{,}636$ \texttt{Erdos848} modules behind the final theorem compiled from source,
-with Mathlib and its dependencies taken from the official Mathlib build cache) and replayed the
-kernel checks. Three points are worth recording.
-
+\paragraph{(B) Related computations, not used in the proof.}
+Two further computations concern Li's Theorem~\ref{thm:li} rather than Theorem~\ref{thm:main}. They are
+reported only as pointers; their formats, scripts and logs are in \cite{LeeRepo}, and
+Theorem~\ref{thm:main} depends on neither.
 \begin{enumerate}
-\item \emph{Patch.} The repository as published builds with Li's own build driver, which compiles
-each file with \texttt{lake env lean} (where auto-bound implicit variables are allowed). A plain
-\texttt{lake build}, however, applies the project's \texttt{autoImplicit = false} setting, and two
-declarations rely on auto-bound implicit variables; under that setting the module stalls (the follow-on elaboration failure
-does not terminate, as that file sets \texttt{maxHeartbeats 0}); a two-line patch adds the binders
-$\{v\ w : \mathbb{N}\}$ and $\{w : \mathbb{N}\}$, with no change to any statement (the elaborated
-types are identical, checked with \texttt{pp.all}). The patch is included verbatim in our repository so that the discrepancy between the
-published source and the compiling source is visible rather than hidden.
-\item \emph{Build.} With this patch the full project builds cleanly: $39{,}069$ jobs, exit code $0$,
-no \texttt{sorry} and no errors. (Two \texttt{Publication*} files in the repository are not part of
-the build for the final theorem.)
-\item \emph{Kernel replay and axiom audit.} We ran \verb|#print axioms| on the top-level statement
-\verb|all_N| and obtained exactly
-\[
-\texttt{[propext, Classical.choice, Quot.sound]},
-\]
-i.e.\ the three standard axioms of Lean itself and nothing further, in
-particular no \texttt{sorryAx} and no unverified native-code evaluation axiom. Independently, a run
-of \texttt{leanchecker} over the compiled environment re-checked the $30{,}636$ project modules
-with $0$ failures (Mathlib itself was not replayed), so the proof terms were re-run through the
-Lean kernel rather than merely accepted from the compiler's cache.
+\item \emph{Finite range.} A colouring (``seating-chart'') certificate, produced by the generator
+\texttt{gen848.c} and re-read by a separately written checker (\texttt{check848.c}, using a different
+squarefree test), covers the statement $f(N)=\lfloor(N+18)/25\rfloor$ for every $N\le 9{,}999{,}981$.
+The certificate format and the argument that the plateau-wise check implies the bound for every $N$ in
+that range are described in the repository, not here. The SHA-256 checksums of the two certificate
+files are, each as a single $64$-character string,
+\begin{center}\scriptsize
+global:\ \texttt{caa830054e120c7743031f8a1a3ec299365638f7a51b09a700baa9b5e54d94a1}\\
+deltas:\ \texttt{e78da84a7cbe1469959bca822738c27581a732ed8a8bf4df650a088f382a39d8}
+\end{center}
+\item \emph{Rebuild of Li's formalization.} The Lean project of \cite{LiRepo} was rebuilt from source:
+its own $30{,}636$ \texttt{Erdos848} modules were compiled, with Mathlib and its dependencies taken from
+the official Mathlib build cache, and those project modules were replayed through the Lean kernel with
+\texttt{leanchecker} ($0$ failures); Mathlib itself was not replayed. A plain \texttt{lake build}
+required a two-line patch adding two auto-bound implicit binders, with no change to any statement; the
+patch is in the repository. \verb|#print axioms| on the top-level statement \verb|all_N| reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 \end{enumerate}
 
-Thus the theorem quoted from \cite{Li,LiRepo} is a machine-checked theorem whose dependency set we
-have audited, not an informal assertion.
-
-\paragraph{(D) Availability.}
-All code described above is publicly available at the address below: in \texttt{stability/}, the
-author's and the referee's density computations, the referee's checks of (F1)--(F3), of the
-signature reduction and of the worst-case argument (\texttt{local\_facts.py},
-\texttt{closure\_crosscheck.py}, \texttt{worstcase\_local.py}, \texttt{consts.py}), the three
-mod-$900$ solvers and the small-$N$ clique computations; in \texttt{cert/}, the certificate generator
-and the independent certificate checker; and in \texttt{li-replay/}, the binder patch and the build,
-statement-check and kernel-replay scripts and logs for (C):
+\paragraph{(C) Availability.}
+All code described above is publicly available in \cite{LeeRepo}: in \texttt{stability/}, the
+certificate \texttt{cert848.py} with \texttt{closed\_pairs.tsv}, \texttt{consts848.py}, the three
+cross-check solvers, the second implementation's checks of (F1)--(F3), of the signature reduction and
+of the worst-case argument (\texttt{local\_facts.py}, \texttt{closure\_crosscheck.py},
+\texttt{worstcase\_local.py}, \texttt{consts.py}), and the small-$N$ clique computations; in
+\texttt{cert/}, the certificate generator and checker of (B)1; and in \texttt{li-replay/}, the binder
+patch and the build, statement-check and kernel-replay scripts and logs of (B)2:
 \begin{center}
 \url{https://github.com/Paulee314/erdos848}
 \end{center}
-together with the raw output files whose checksums are quoted in (B).
+
+\paragraph{(D) Formalization.}
+The upper bound of Theorem~\ref{thm:main}, in the $\varepsilon$ form, has been formalized in Lean~4
+with Mathlib \cite{LeeLean}, as the theorem \texttt{erdos\_848.variants.stability}; the admissibility,
+mixedness and size of $A_1$ and $A_2$ are formalized there as well. \verb|#print axioms| on the main
+theorem reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and the
+project is built and audited by continuous integration. The formal statement is for
+$A\subseteq\{0,\dots,N-1\}$, which is equivalent since $0$ lies in no admissible set. The formal proof
+follows Sections~\ref{sec:types}, \ref{sec:pertype} and~\ref{sec:opt}, but replaces the Euler-product
+bounds of Section~\ref{sec:dens} by elementary union bounds over primes and pairs of primes, with the
+weaker caps $0.051759$ and $0.015266$ in place of $K_2'$ and $J'$; these still satisfy the binding
+inequality, since $72\cdot 0.051759+828\cdot 0.015266=16.366896<18$. The explicit value of
+$N_0(\varepsilon)$ in Remark~\ref{rem:explicitN0} and Corollary~\ref{cor:second} are not part of the
+formalization, and the formal proof has had no review beyond the Lean kernel.
 
 \paragraph{Summary of logical status.}
 Theorem~\ref{thm:main} depends on: (i) the analytic density bounds of Section~\ref{sec:dens},
-proved here from first principles; and (ii) the finite checks (A), each of which is an exhaustive
+proved here from first principles; and (ii) the finite computations (A), each of which is an exhaustive
 enumeration over an explicitly bounded search space. It does \emph{not} depend on the formalized
-result of Li \cite{Li,LiRepo}, and it does \emph{not} depend on the stability statement of Sawhney
-\cite{Sawhney}. Theorem~\ref{thm:li} is quoted only for the exact extremal value
+result of Li \cite{Li,LiRepo}, on the stability statement of Sawhney \cite{Sawhney}, or on the
+computations (B). Theorem~\ref{thm:li} is quoted only for the exact extremal value
 $f(N)=\lfloor (N+18)/25\rfloor$ attained inside a single extremal class, which is what allows the
-picture to be described as complete; the audit (C) is reported for readers who wish to rely on that
-value, not because Theorem~\ref{thm:main} rests on it. Theorem~\ref{thm:sawhney} is the predecessor
+picture to be described as complete. Theorem~\ref{thm:sawhney} is the predecessor
 statement that the present work sharpens: Theorem~\ref{thm:main} implies
 Theorem~\ref{thm:sawhney} for every fixed $\eta<1/50$ (take $\varepsilon<1/50-\eta$ in
 Theorem~\ref{thm:main}), so the admissible $\eta$ is improved from $\approx 0.0023$ to anything
-below $1/50=0.02$. Finally, Theorem~\ref{thm:main} does not depend on the numerical range (B),
-which is reported as independent corroborating evidence.
+below $1/50=0.02$.
 
 \section*{Acknowledgments}
-AI tools were used for the computations and code, for the independent referee check, and for
-drafting this note. The author directed the work and takes full responsibility for its content.
+AI tools were used as follows. Claude (Anthropic) wrote and ran the code for the computations
+described in this note, drafted the text, and wrote the Lean formalization of
+Section~\ref{sec:verif}(D), using a lemma outline prepared by a further AI model. A separate Claude agent, given only a statement of the
+claim, instructed to try to refute it, and without access to the first implementation, wrote the
+second implementation referred to above (\texttt{opt\_closure.py}, \texttt{opt\_milp\_reduced.py} and
+the checks listed in Section~\ref{sec:verif}(C)). The manuscript was reviewed by AI models
+% PAUL: confirm the model list before posting.
+(Muse Wonder, Meta; Argon). No human referee has checked this work. The author directed the work
+and takes full responsibility for its content.
 
 \begin{thebibliography}{99}
 
@@ -838,7 +930,7 @@ unpublished note, October 2025.
 Available at \url{https://www.math.columbia.edu/~msawhney/Problem_848.pdf}.
 
 \bibitem{AstroCat}
-AstroCat93,
+AstroCat93 (N.~Durfee),
 \emph{erdos-848-verification} (GitHub repository).
 \url{https://github.com/AstroCat93/erdos-848-verification}.
 
@@ -867,6 +959,11 @@ bzanghi,
 The-Obstacle-Is-The-Way,
 \emph{erdos-banger} (GitHub repository; Lean formalization work).
 \url{https://github.com/The-Obstacle-Is-The-Way/erdos-banger}.
+
+\bibitem{RosserSchoenfeld}
+J.~B.~Rosser and L.~Schoenfeld,
+\emph{Approximate formulas for some functions of prime numbers},
+Illinois J. Math. \textbf{6} (1962), 64--94.
 
 \end{thebibliography}
 
