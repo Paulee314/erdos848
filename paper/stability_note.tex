@@ -181,14 +181,29 @@ The observation that the residues $7$ and $93$ modulo $100$ are compatible ``thr
 $7\cdot 93+1=652=4\cdot 163$, is due to \textbf{AstroCat93} \cite{AstroCat}, whose verification write-up
 also isolates a sub-case of limiting density $0.02$; its overall bound is $\approx 0.0282$. That work
 does not show that density $1/50$ is \emph{attained} by an admissible set, and does not establish
-$1/50$ as the global stability threshold. What is new here is (i) the proof that the full
+$1/50$ as the global stability threshold. What this note establishes is (i) that the full
 configuration $\{7,93\}\pmod{100}$ (and its mirror $\{43,57\}\pmod{100}$) is admissible and attains
 density exactly $1/50$, and (ii) the matching sharp upper bound of Theorem~\ref{thm:main}, obtained by
 reducing all mixed configurations to the single numerical inequality $72K_2'+828J'<18$ of
 Section~\ref{sec:opt}. Other community bounds in circulation are weaker: $\approx 0.0276$
 \cite{Bzanghi} and an existential $\eta=1/2000$ in the Lean work of
 \cite{Obstacle}. Neither the $1/50$ threshold nor the two constructions are stated in any of the
-works cited in this remark.
+works cited so far in this remark.
+
+\emph{Independent simultaneous work.} The same threshold was obtained independently by
+L.~Culpitt \cite{Culpitt}. His repository became public on 1 November 2026, a few hours before the
+first public version of this note, and the author learned of it only in December 2026; neither
+work used the other. That work states that every admissible set not contained in a single
+extremal class has at most $N/50+30N^{0.81}$ elements, for every $N$, with the same two
+constructions (there $F$ and its mirror, which are $A_2$ and $A_1$), and it adds a structure
+theorem for sets of density close to $1/50$. Its reduction arrives at the same finite problem as
+Section~\ref{sec:opt} ($64$ closed sets and $439$ pairs), and its explicit error term is stronger
+than the $\varepsilon$ form of Theorem~\ref{thm:main}. Like the present note, it has not been
+refereed. The threshold $1/50$ and the two constructions should therefore be regarded as found
+independently by both. What is particular to the present work is the short self-contained proof in
+the $\varepsilon$ form and a complete Lean formalization of the upper bound of
+Theorem~\ref{thm:main} \cite{LeeLean}; in \cite{Culpitt} the Lean files cover the constructions and
+the finite certificate.
 \end{remark}
 
 \section{The extremal configurations}\label{sec:extremal}
@@ -799,7 +814,7 @@ which is reported as independent corroborating evidence.
 AI tools were used for the computations and code, for the independent referee check, and for
 drafting this note. The author directed the work and takes full responsibility for its content.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{ErdosProblem848}
 \emph{Erd\H{o}s Problem 848}, Erd\H{o}s Problems database.
@@ -831,6 +846,17 @@ AstroCat93,
 P.~J.~Lee,
 \emph{erdos848}: solvers, certificates and verification scripts, 2026.
 \url{https://github.com/Paulee314/erdos848}.
+
+\bibitem{Culpitt}
+L.~Culpitt,
+\emph{Stability, rigidity and exact extremisers for Erd\H{o}s Problem 848}, 1 November 2026
+(GitHub repository \texttt{MeaCulpitt/Erdos-848}, with code, certificates and Lean files).
+\url{https://github.com/MeaCulpitt/Erdos-848}.
+
+\bibitem{LeeLean}
+P.~J.~Lee,
+\emph{erdos848-lean}: Lean 4 formalization of the $1/50$ stability theorem, 2026.
+\url{https://github.com/Paulee314/erdos848-lean}.
 
 \bibitem{Bzanghi}
 bzanghi,

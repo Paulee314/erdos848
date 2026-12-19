@@ -9,7 +9,7 @@
 SSRN 7230480). This repository does **not** contain a new proof of #848.
 It contains, by Paul Lee (Paulee314):
 
-1. **A sharp stability claim (referee-checked, not formally proved).**
+1. **A sharp stability claim (referee-checked; upper bound since proved in Lean, see below).**
    Every admissible $A \subseteq \{1,\dots,N\}$ (i.e. $ab+1$ non-squarefree
    for all $a,b \in A$, including $a=b$) that is not contained in a single
    class $\{n \equiv 7 \pmod{25}\}$ or $\{n \equiv 18 \pmod{25}\}$ satisfies
@@ -22,6 +22,17 @@ It contains, by Paul Lee (Paulee314):
    noted that 7 and 93 mod 100 are compatible "through 4" with a 0.02
    sub-case, without showing attainment or the sharp bound
    (see `stability/novelty_2026-10-27.md`).
+   Independent simultaneous work: the same threshold and the same two
+   constructions were obtained independently by **L. Culpitt**
+   ([MeaCulpitt/Erdos-848](https://github.com/MeaCulpitt/Erdos-848)), whose
+   repository became public on 1 November 2026, a few hours before this one,
+   with a stronger explicit form (at most $N/50 + 30N^{0.81}$ elements for
+   every $N$, plus a structure theorem; not refereed). The author learned of
+   that work only in December 2026; neither work used the other. See the
+   remark "Prior work and what is new" in `paper/stability_note.tex`.
+   Update, 19 December 2026: the upper bound is now proved in Lean
+   (`erdos_848.variants.stability` in
+   [Paulee314/erdos848-lean](https://github.com/Paulee314/erdos848-lean)).
 
 2. **Explicit seating-chart certificates to $N \le 9{,}999{,}981$.**
    A C generator and an independently written checker (Miller–Rabin +
