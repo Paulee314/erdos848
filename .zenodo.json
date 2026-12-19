@@ -1,1 +1,24 @@
-{"access_right":"open","creators":[{"affiliation":"Memento Capital LLC","name":"Lee, Paul J.","orcid":"0009-0009-4808-6177"}],"description":"Call A ⊆ {1, …, N} admissible if ab+1 is not squarefree for all a, b ∈ A, including a = b. A. C. Li has determined the maximum size f(N) = ⌊(N+18)/25⌋ of an admissible set for every N, in a Lean-formalized proof; the extremal sets are the residue classes n ≡ 7 (mod 25) and n ≡ 18 (mod 25). Sawhney had previously proved a stability statement with an implicit η ≈ 0.0023, leaving open the structure of admissible sets of smaller density. We close that gap in sharp form: for every ε > 0 and all N ≥ N0(ε), every admissible A ⊆ {1, …, N} not contained in a single one of the two classes satisfies |A| ≤ (1/50 + ε)N, and the constant 1/50 is sharp, attained by {n : n ≡ 7, 93 (mod 100)} and {n : n ≡ 43, 57 (mod 100)}. The proof combines uniform analytic density bounds for the relevant squarefree-sieve events with two explicit finite computations: the divisibility (gluing) relation on residues modulo 900, and the maximization of the resulting weighted objective by 0–1 programming together with an exhaustive enumeration over the 439 compatible pairs of Galois-closed signature sets. The argument is self-contained (it uses neither Li's theorem nor Sawhney's) and effective, with an explicit N0(ε) recorded in the paper. This archive contains the paper (LaTeX source and PDF), the stability computations and their outputs, the seating-chart certificates with a checker (verified to N = 9,999,981), and the records of an independent rebuild and kernel replay of Li's Lean proof.","keywords":["Erdos Problem 848","squarefree","admissible sets","stability","analytic number theory","extremal combinatorics"],"license":"CC-BY-4.0","notes":"Companion code, certificates and verification records: https://github.com/Paulee314/erdos848","publication_type":"preprint","title":"A sharp stability threshold for Erdős Problem 848: admissible sets not contained in a single extremal class have density at most 1/50","upload_type":"publication"}
+{
+  "access_right": "open",
+  "creators": [
+    {
+      "affiliation": "Memento Capital LLC",
+      "name": "Lee, Paul J.",
+      "orcid": "0009-0009-4808-6177"
+    }
+  ],
+  "description": "Version 2. Call A ⊆ {1, …, N} admissible if ab+1 is not squarefree for all a, b ∈ A, including a = b. A. C. Li has determined the maximum size f(N) = ⌊(N+18)/25⌋ of an admissible set for every N, in a Lean-formalized proof; this is the size of the residue class n ≡ 7 (mod 25), and n ≡ 18 (mod 25) is the other admissible class of density 1/25. Sawhney had previously proved a stability statement with an implicit η ≈ 0.0023, leaving open the structure of admissible sets of smaller density. We prove that for every ε > 0 and all N ≥ N0(ε), every admissible A ⊆ {1, …, N} not contained in a single one of the two classes satisfies |A| ≤ (1/50 + ε)N, and that the constant 1/50 is sharp, attained by {n : n ≡ 7, 93 (mod 100)} and {n : n ≡ 43, 57 (mod 100)}. The proof combines uniform analytic density bounds for the relevant squarefree-sieve events with two finite computations: the divisibility (gluing) relation on residues modulo 900, and an exhaustive evaluation of the resulting weighted objective over the 439 compatible pairs of Galois-closed signature sets, recorded as an exact table of integer weight counts. The argument is self-contained (it uses neither Li's theorem nor Sawhney's) and effective: one may take N0(ε) = exp(13555/ε) for 0 < ε ≤ 1/2. The same threshold was obtained independently and at the same time by L. Culpitt (https://github.com/MeaCulpitt/Erdos-848); see the remark on prior work in the paper. The upper bound, in the ε form, has been formalized in Lean 4 (https://github.com/Paulee314/erdos848-lean). Version 2 has the same theorem and constants as version 1.0.1, with fuller proofs and an exact certificate for the finite maximization. This archive contains the paper (LaTeX source and PDF), the stability computations and their outputs, the seating-chart certificates with a checker (verified to N = 9,999,981), and the records of an independent rebuild and kernel replay of Li's Lean proof.",
+  "keywords": [
+    "Erdos Problem 848",
+    "squarefree",
+    "admissible sets",
+    "stability",
+    "analytic number theory",
+    "extremal combinatorics"
+  ],
+  "license": "CC-BY-4.0",
+  "notes": "Companion code, certificates and verification records: https://github.com/Paulee314/erdos848 . Lean formalization: https://github.com/Paulee314/erdos848-lean",
+  "publication_type": "preprint",
+  "title": "A sharp stability threshold for Erdős Problem 848: admissible sets not contained in a single extremal class have density at most 1/50",
+  "upload_type": "publication"
+}

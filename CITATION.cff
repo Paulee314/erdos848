@@ -6,8 +6,9 @@ authors:
     affiliation: "Memento Capital LLC"
     orcid: "https://orcid.org/0009-0009-4808-6177"
 title: "A sharp stability threshold for Erdős Problem 848: admissible sets not contained in a single extremal class have density at most 1/50"
-version: "1.0.1"
-date-released: "2026-11-02"
+version: "2.0.0"
+date-released: "2026-12-19"
+# DOI of version 1.0.1; the DOI of version 2.0.0 is added after its Zenodo release.
 doi: "10.5281/zenodo.23875371"
 license: "CC-BY-4.0"
 url: "https://github.com/Paulee314/erdos848"
