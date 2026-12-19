@@ -751,8 +751,8 @@ Theorem~\ref{thm:li} in the accessible range, independently of Li's formalizatio
 \paragraph{(C) Independent rebuild of Li's formalization.}
 Theorem~\ref{thm:li} relies on the Lean formalization of Li
 \cite{Li,LiRepo}. We did not take the published build artefacts on trust. Instead we rebuilt the
-project --- the $30{,}636$ \texttt{Erdos848} modules behind the final theorem compiled from source,
-with Mathlib and its dependencies taken from the official Mathlib build cache --- and replayed the
+project (the $30{,}636$ \texttt{Erdos848} modules behind the final theorem compiled from source,
+with Mathlib and its dependencies taken from the official Mathlib build cache) and replayed the
 kernel checks. Three points are worth recording.
 
 \begin{enumerate}
@@ -772,7 +772,7 @@ the build for the final theorem.)
 \[
 \texttt{[propext, Classical.choice, Quot.sound]},
 \]
-i.e.\ the three standard axioms of Lean itself and nothing further --- in
+i.e.\ the three standard axioms of Lean itself and nothing further, in
 particular no \texttt{sorryAx} and no unverified native-code evaluation axiom. Independently, a run
 of \texttt{leanchecker} over the compiled environment re-checked the $30{,}636$ project modules
 with $0$ failures (Mathlib itself was not replayed), so the proof terms were re-run through the
